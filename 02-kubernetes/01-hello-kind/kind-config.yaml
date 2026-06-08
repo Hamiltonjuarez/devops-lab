@@ -1,0 +1,21 @@
+# Configuration for our local Kubernetes cluster.
+# `kind` (Kubernetes IN Docker) runs a whole cluster as Docker containers —
+# each "node" is a container. This is a REAL, conformant Kubernetes cluster,
+# just running on your laptop instead of in a cloud.
+#
+# The extraPortMappings below punch a hole from your machine into the cluster
+# so you can `curl localhost:8090` and reach a service inside it (same idea as
+# the port mapping in the Phase 1 Docker lab).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    # Pinned to Kubernetes v1.30 on purpose: this machine's Docker uses
+    # cgroup v1, and Kubernetes v1.32+ kubelet refuses to start on cgroup v1.
+    # v1.30 runs fine here. (To use the newest k8s instead, switch the host to
+    # cgroup v2 — see Phase 2 README "Note on cgroups".)
+    image: kindest/node:v1.30.4
+    extraPortMappings:
+      - containerPort: 30090 # a NodePort we'll open inside the cluster
+        hostPort: 8090       # the port on YOUR machine
+        protocol: TCP

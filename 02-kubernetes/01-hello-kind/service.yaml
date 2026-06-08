@@ -1,0 +1,15 @@
+# Pods are disposable and get new IPs when recreated — so you never talk to a
+# pod directly. A Service is a STABLE address that load-balances across all
+# pods matching its selector. It's the front door to your app.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort # expose the service on a fixed port on every node
+  selector:
+    app: web # send traffic to pods labelled app=web (the ones our Deployment made)
+  ports:
+    - port: 80        # the Service's own port (inside the cluster)
+      targetPort: 80  # the pod/container port to forward to
+      nodePort: 30090 # the node port — matches hostPort 8090 in kind-config.yaml

@@ -1,0 +1,26 @@
+# A Deployment is the standard way to run an app in Kubernetes.
+# You declare "I want N copies of this container running" and Kubernetes makes
+# it true — and KEEPS it true. Kill a pod and it recreates one. That
+# self-healing, declarative behavior is the heart of Kubernetes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 2 # run 2 identical copies (pods) for availability
+  selector:
+    matchLabels:
+      app: web # this Deployment manages pods carrying label app=web
+  template:
+    # ↓ the "pod template" — the blueprint for each copy
+    metadata:
+      labels:
+        app: web # pods get this label; the selector above + the Service find them by it
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80 # the port nginx listens on inside the pod
